@@ -72,6 +72,8 @@ class BboxDataUpdateCoordinator(DataUpdateCoordinator):
             wps = self.check_list(await self._call(self.bbox.wifi.async_get_wps))
             wifi = self.check_list(await self._call(self.bbox.wifi.async_get_wireless))
             wan_ip = self.check_list(await self._call(self.bbox.wan.async_get_wan_ip))
+        except AuthorizationError as error:
+            raise ConfigEntryAuthFailed("Bbox password rejected") from error
         except BboxException as error:
             _LOGGER.error(error)
             raise UpdateFailed from error
