@@ -29,7 +29,6 @@ SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
     BboxSwitchEntityDescription(
         key="parental_control",
         translation_key="parental_control",
-        name="Parental control",
         icon="mdi:security",
         state="parentalcontrol.parentalcontrol.scheduler.enable",
         api="parentalcontrol",
@@ -39,7 +38,6 @@ SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
     BboxSwitchEntityDescription(
         key="wps",
         translation_key="wps",
-        name="Wps",
         state="wps.wps.enable",
         api="wifi",
         turn_on="async_set_wps",
@@ -48,7 +46,6 @@ SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
     BboxSwitchEntityDescription(
         key="wifi",
         translation_key="wifi",
-        name="Wifi (all)",
         state="wifi.wireless.radio.24.enable",
         api="wifi",
         turn_on="async_set_wireless",
@@ -57,7 +54,6 @@ SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
     BboxSwitchEntityDescription(
         key="wifi_24",
         translation_key="wifi_24",
-        name="Wifi 2.4Ghz",
         state="wifi.wireless.radio.24.enable",
         api="wifi",
         turn_on="async_set_wireless_24",
@@ -66,7 +62,6 @@ SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
     BboxSwitchEntityDescription(
         key="wifi_5",
         translation_key="wifi_5",
-        name="Wifi 5Ghz",
         state="wifi.wireless.radio.5.enable",
         api="wifi",
         turn_on="async_set_wireless_5",
@@ -75,7 +70,6 @@ SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
     BboxSwitchEntityDescription(
         key="wifi_guest",
         translation_key="wifi_guest",
-        name="Wifi Guest",
         state="wifi.wireless.radio.guest.enable",
         api="wifi",
         turn_on="async_set_wireless_guest",

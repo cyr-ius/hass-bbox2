@@ -22,13 +22,13 @@ async def async_setup_entry(
         RestartButton(
             coordinator,
             ButtonEntityDescription(
-                key="restart", name="Restart", icon="mdi:restart-alert"
+                key="restart", translation_key="restart", icon="mdi:restart-alert"
             ),
         ),
         RefreshButton(
             coordinator,
             ButtonEntityDescription(
-                key="refresh", name="Refresh", icon="mdi:refresh-circle"
+                key="refresh", translation_key="refresh", icon="mdi:refresh-circle"
             ),
         ),
     ]
