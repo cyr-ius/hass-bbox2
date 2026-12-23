@@ -8,7 +8,14 @@ from collections.abc import Mapping
 from typing import Any
 
 import voluptuous as vol
-from bboxpy import AuthorizationError, Bbox, BboxException, HttpRequestError
+from bboxpy import (
+    AuthorizationError,
+    Bbox,
+    BboxException,
+    HttpRequestError,
+    ServiceNotFoundError,
+)
+from bboxpy.exceptions import TimeoutExceededError
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_VERIFY_SSL
 from homeassistant.core import callback
@@ -38,6 +45,17 @@ def _is_ip_address(host: str) -> bool:
     except ValueError:
         return False
     return True
+
+
+def _login_error(error: AuthorizationError) -> str:
+    """Return the form error, as bboxpy reports any login failure as unauthorized."""
+    cause = error.__cause__
+    if isinstance(cause, HttpRequestError | TimeoutExceededError) or (
+        # The login API is not found: this is not the expected host
+        isinstance(cause, ServiceNotFoundError) and cause.args[:1] == (404,)
+    ):
+        return "cannot_connect"
+    return "invalid_auth"
 
 
 SCHEMA = vol.Schema(
@@ -99,7 +117,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = "cannot_connect"
             except AuthorizationError as err:
                 _LOGGER.warning("Fail to authenticate to the Bbox: %s", err)
-                errors["base"] = "invalid_auth"
+                errors["base"] = _login_error(err)
             except BboxException:
                 _LOGGER.exception("Unknown error connecting to the Bbox")
                 errors["base"] = "unknown"
@@ -128,6 +146,9 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     verify_ssl=self.entry_data[CONF_VERIFY_SSL],
                 )
                 await api.async_login()
+            except AuthorizationError as err:
+                _LOGGER.warning("Fail to authenticate to the Bbox: %s", err)
+                errors["base"] = _login_error(err)
             except BboxException:
                 errors["base"] = "cannot_connect"
             else:
