@@ -24,6 +24,9 @@ class BboxSwitchEntityDescription(SwitchEntityDescription):
     turn_on: str | None = None
     turn_off: str | None = None
     required_key: str | None = None
+    # Wireless settings: API path and name of the value to write
+    path: str | None = None
+    param: str = "radio.enable"
 
 
 SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
@@ -40,51 +43,40 @@ SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
         key="wps",
         translation_key="wps",
         state="wps.wps.enable",
-        api="wifi",
-        turn_on="async_set_wps",
-        turn_off="async_set_wps",
+        path="wireless",
+        param="wps.enable",
     ),
     BboxSwitchEntityDescription(
         key="wifi",
         translation_key="wifi",
         state="wifi.wireless.radio.24.enable",
-        api="wifi",
-        turn_on="async_set_wireless",
-        turn_off="async_set_wireless",
+        path="wireless",
     ),
     BboxSwitchEntityDescription(
         key="wifi_24",
         translation_key="wifi_24",
         state="wifi.wireless.radio.24.enable",
-        api="wifi",
-        turn_on="async_set_wireless_24",
-        turn_off="async_set_wireless_24",
+        path="wireless/24",
     ),
     BboxSwitchEntityDescription(
         key="wifi_5",
         translation_key="wifi_5",
         state="wifi.wireless.radio.5.enable",
-        api="wifi",
-        turn_on="async_set_wireless_5",
-        turn_off="async_set_wireless_5",
+        path="wireless/5",
     ),
     BboxSwitchEntityDescription(
         key="wifi_6",
         translation_key="wifi_6",
         icon="mdi:wifi",
         state="wifi.wireless.radio.6.enable",
-        api="wifi",
-        turn_on="wireless/6",
-        turn_off="wireless/6",
+        path="wireless/6",
         required_key="wifi.wireless.radio.6",
     ),
     BboxSwitchEntityDescription(
         key="wifi_guest",
         translation_key="wifi_guest",
         state="wifi.wireless.radio.guest.enable",
-        api="wifi",
-        turn_on="async_set_wireless_guest",
-        turn_off="async_set_wireless_guest",
+        path="wireless/guestenable",
     ),
 )
 
@@ -126,7 +118,8 @@ async def async_setup_entry(
 class BboxSwitch(BboxEntity, SwitchEntity):
     """Representation of a switch for Bbox."""
 
-    waiting_delay_after_toggle = 5
+    # The Bbox needs a little more than 5 seconds to restart its radios
+    waiting_delay_after_toggle = 10
 
     def __init__(
         self,
@@ -141,47 +134,38 @@ class BboxSwitch(BboxEntity, SwitchEntity):
         """Return state."""
         return bool(finditem(self.coordinator.data, self.entity_description.state))
 
-    async def async_turn_on(self, **kwargs: Any) -> None:
-        """Turn the switch on."""
-        kwargs = kwargs or {"enable": True}
+    async def _async_set_state(self, method: str | None, **kwargs: Any) -> None:
+        """Send the new state to the Bbox, then refresh the data."""
+        description = self.entity_description
         try:
-            if self.entity_description.turn_on == "wireless/6":
+            if description.path:
+                # Recent firmwares answer 200 but ignore a value sent in the URL, as
+                # bboxpy does: send it in the body, like the web interface of the Bbox
                 await self.coordinator.bbox.async_request(
-                    "wireless/6",
+                    description.path,
                     method="put",
-                    params={"radio.enable": 1},
+                    data={description.param: int(kwargs["enable"])},
                 )
             else:
-                await getattr(
-                    getattr(self.coordinator.bbox, self.entity_description.api),
-                    self.entity_description.turn_on,
-                )(**kwargs)
+                api = getattr(self.coordinator.bbox, description.api)
+                await getattr(api, method)(**kwargs)
         except BboxException as error:
             _LOGGER.error(error)
         else:
             await asyncio.sleep(self.waiting_delay_after_toggle)
             await self.coordinator.async_request_refresh()
 
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Turn the switch on."""
+        await self._async_set_state(
+            self.entity_description.turn_on, **(kwargs or {"enable": True})
+        )
+
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the switch off."""
-        kwargs = kwargs or {"enable": False}
-        try:
-            if self.entity_description.turn_off == "wireless/6":
-                await self.coordinator.bbox.async_request(
-                    "wireless/6",
-                    method="put",
-                    params={"radio.enable": 0},
-                )
-            else:
-                await getattr(
-                    getattr(self.coordinator.bbox, self.entity_description.api),
-                    self.entity_description.turn_off,
-                )(**kwargs)
-        except BboxException as error:
-            _LOGGER.error(error)
-        else:
-            await asyncio.sleep(self.waiting_delay_after_toggle)
-            await self.coordinator.async_request_refresh()
+        await self._async_set_state(
+            self.entity_description.turn_off, **(kwargs or {"enable": False})
+        )
 
 
 class DeviceParentalControlSwitch(BboxDeviceEntity, BboxSwitch):
