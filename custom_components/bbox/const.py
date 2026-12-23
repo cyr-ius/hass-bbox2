@@ -34,4 +34,5 @@ TO_REDACT = {
     "username",
     "imei",
     "mac",
+    "uri",
 }
