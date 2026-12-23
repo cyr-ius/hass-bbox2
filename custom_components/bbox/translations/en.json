@@ -2,12 +2,12 @@
   "config": {
     "step": {
       "user": {
-        "title": "Bouygue Bbox registration",
+        "title": "Bouygues Bbox registration",
         "data": {
           "host": "Host",
           "password": "Password",
           "use_tls": "Use TLS",
-          "very_ssl": "Verify SSL"
+          "verify_ssl": "Verify SSL"
         }
       },
       "reauth_confirm": {
@@ -37,6 +37,109 @@
           "refresh_rate": "Refresh rate (in seconds)",
           "track_devices": "Track connected devices (device tracker)"
         }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "system_temperature": {
+        "name": "System temperature"
+      },
+      "downloaded": {
+        "name": "Downloaded"
+      },
+      "download_discard_packet": {
+        "name": "Download discarded packets"
+      },
+      "download_error_packet": {
+        "name": "Download error packets"
+      },
+      "download_speed": {
+        "name": "Download speed"
+      },
+      "download_bandwidth_occupation": {
+        "name": "Download bandwidth occupation"
+      },
+      "uploaded": {
+        "name": "Uploaded"
+      },
+      "upload_discard_packet": {
+        "name": "Upload discarded packets"
+      },
+      "upload_error_packet": {
+        "name": "Upload error packets"
+      },
+      "upload_speed": {
+        "name": "Upload speed"
+      },
+      "upload_bandwidth_occupation": {
+        "name": "Upload bandwidth occupation"
+      },
+      "ip_address": {
+        "name": "IP address"
+      },
+      "ipv6_address": {
+        "name": "IPv6 address"
+      },
+      "boot_counter": {
+        "name": "Boot counter"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "memory_free": {
+        "name": "Free memory"
+      },
+      "speedtest_download": {
+        "name": "Speedtest download"
+      }
+    },
+    "binary_sensor": {
+      "link_status": {
+        "name": "Link status"
+      },
+      "ethernet_port_1": {
+        "name": "Ethernet port 1"
+      },
+      "ethernet_port_2": {
+        "name": "Ethernet port 2"
+      },
+      "ethernet_port_3": {
+        "name": "Ethernet port 3"
+      },
+      "ethernet_port_4": {
+        "name": "Ethernet port 4"
+      },
+      "ethernet_port_5": {
+        "name": "Ethernet port 5"
+      }
+    },
+    "switch": {
+      "parental_control": {
+        "name": "Parental control"
+      },
+      "wps": {
+        "name": "WPS"
+      },
+      "wifi": {
+        "name": "Wi-Fi (all)"
+      },
+      "wifi_24": {
+        "name": "Wi-Fi 2.4 GHz"
+      },
+      "wifi_5": {
+        "name": "Wi-Fi 5 GHz"
+      },
+      "wifi_guest": {
+        "name": "Guest Wi-Fi"
+      }
+    },
+    "button": {
+      "restart": {
+        "name": "Restart"
+      },
+      "refresh": {
+        "name": "Refresh"
       }
     }
   }
