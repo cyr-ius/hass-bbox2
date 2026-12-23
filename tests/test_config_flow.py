@@ -4,7 +4,12 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from bboxpy import BboxException
-from bboxpy.exceptions import AuthorizationError, HttpRequestError
+from bboxpy.exceptions import (
+    AuthorizationError,
+    HttpRequestError,
+    ServiceNotFoundError,
+    TimeoutExceededError,
+)
 from homeassistant import config_entries, setup
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -208,7 +213,7 @@ async def test_reauth(
             result["flow_id"], {"password": "bad_password"}
         )
         assert result["type"] is FlowResultType.FORM
-        assert result["errors"] == {"base": "cannot_connect"}
+        assert result["errors"] == {"base": "invalid_auth"}
 
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {"password": "new_password"}
@@ -218,3 +223,27 @@ async def test_reauth(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == reason
     assert entry.data["password"] == password
+
+
+@pytest.mark.parametrize(
+    ("cause", "error"),
+    [
+        (HttpRequestError("Domain name not found"), "cannot_connect"),
+        (TimeoutExceededError("timeout"), "cannot_connect"),
+        (ServiceNotFoundError(404, {}), "cannot_connect"),
+        (ServiceNotFoundError(401, ""), "invalid_auth"),
+        (AuthorizationError("Authorization failed (401)"), "invalid_auth"),
+    ],
+)
+async def test_login_error_cause(
+    hass: HomeAssistant, cause: Exception, error: str
+) -> None:
+    """Test a network error is not reported as a bad password (issue 163)."""
+    # Only the request is mocked, to keep the way bboxpy wraps the login errors
+    with patch("bboxpy.Bbox.async_request", side_effect=cause):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN,
+            context={"source": config_entries.SOURCE_USER},
+            data=MOCK_USER_INPUT,
+        )
+    assert result["errors"] == {"base": error}
