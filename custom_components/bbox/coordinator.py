@@ -37,6 +37,7 @@ class BboxDataUpdateCoordinator(DataUpdateCoordinator):
         )
         self.entry = entry
         self._speedtest_supported = True
+        self._prev_cpu_times: tuple[int, int] | None = None
 
     async def _async_setup(self) -> None:
         """Start Bbox connection."""
@@ -79,11 +80,20 @@ class BboxDataUpdateCoordinator(DataUpdateCoordinator):
             raise UpdateFailed from error
 
         cpu = await self._async_get_optional(self.bbox.device.async_get_bbox_cpu)
+        lan_stats = await self._async_get_optional(self.bbox.lan.async_get_lan_stats)
+        services = await self._async_get_optional(
+            self.bbox.services.async_get_bbox_services
+        )
+        wan_diags = await self._async_get_optional(self.bbox.wan.async_get_wan_diags)
+        voip = await self._async_get_optional(
+            lambda: self.bbox.async_request("voip")
+        )
         speedtest_infos = await self._async_get_speedtest_infos()
 
         return {
             "info": bbox_info,
             "cpu": cpu,
+            "cpu_usage": self._compute_cpu_usage(cpu),
             "memory": memory,
             "led": led,
             "devices": self.merge_objects(devices),
@@ -92,8 +102,36 @@ class BboxDataUpdateCoordinator(DataUpdateCoordinator):
             "wps": wps,
             "wifi": wifi,
             "wan_ip": wan_ip,
+            "lan_stats": lan_stats,
+            "services": services,
+            "wan_diags": wan_diags,
+            "voip": voip,
             "speedtest_infos": speedtest_infos,
         }
+
+    def _compute_cpu_usage(self, cpu_data: dict[str, Any]) -> float | None:
+        """Compute CPU usage percentage from delta between polls."""
+        cpu_time = cpu_data.get("device", {}).get("cpu", {}).get("time")
+        if not isinstance(cpu_time, dict):
+            return None
+        try:
+            busy = int(cpu_time["total"])
+            idle = int(cpu_time["idle"])
+        except (KeyError, TypeError, ValueError):
+            return None
+
+        prev = self._prev_cpu_times
+        self._prev_cpu_times = (busy, idle)
+
+        if prev is not None:
+            d_busy = busy - prev[0]
+            d_idle = idle - prev[1]
+            if d_busy >= 0 and d_idle >= 0 and (d_busy + d_idle) > 0:
+                return round(d_busy * 100 / (d_busy + d_idle), 1)
+
+        if (busy + idle) > 0:
+            return round(busy * 100 / (busy + idle), 1)
+        return None
 
     async def _async_get_optional(self, func: Callable[..., Any]) -> dict[str, Any]:
         """Execute a request which may be unsupported by the Bbox model."""
