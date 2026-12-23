@@ -121,7 +121,8 @@ SENSOR_TYPES: tuple[BboxSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
         icon="mdi:thermometer",
-        # Some models (ex: F@st5688b) only report the temperature (in m°C) in the cpu data
+        # Some models (ex: F@st5688b) only report the temperature in the cpu data,
+        # in m°C
         get_value=lambda self: _get_temperature(self.coordinator.data),
         state_class=SensorStateClass.MEASUREMENT,
     ),

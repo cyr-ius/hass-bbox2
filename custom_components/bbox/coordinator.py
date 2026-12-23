@@ -159,7 +159,8 @@ class BboxDataUpdateCoordinator(DataUpdateCoordinator):
         except ServiceNotFoundError as error:
             self._speedtest_supported = False
             _LOGGER.info(
-                "SpeedTest module is not available on this Bbox (%s), it will not be requested anymore",
+                "SpeedTest module is not available on this Bbox (%s), "
+                "it will not be requested anymore",
                 error,
             )
         except BboxException as error:
@@ -181,7 +182,8 @@ class BboxDataUpdateCoordinator(DataUpdateCoordinator):
                         a[key].extend(value)
                     elif a[key] != value:
                         raise ValueError(
-                            f"Conflict merging the key {'.'.join(path + [str(key)])} of the "
+                            "Conflict merging the key "
+                            f"{'.'.join(path + [str(key)])} of the "
                             "objects return by the Bbox API: "
                             f"'{a[key]}' ({type(a[key])}) != '{value}' ({type(value)})"
                         )
@@ -191,11 +193,13 @@ class BboxDataUpdateCoordinator(DataUpdateCoordinator):
 
         result = objs[0]
         assert isinstance(result, dict), (
-            f"The first element of the list is not a dict (but {type(result)}): {result}"
+            "The first element of the list is not a dict "
+            f"(but {type(result)}): {result}"
         )
         for idx, obj in enumerate(objs[1:]):
             assert isinstance(obj, dict), (
-                f"The {idx + 2} element of the list is not a dict (but {type(obj)}): {obj}"
+                f"The {idx + 2} element of the list is not a dict "
+                f"(but {type(obj)}): {obj}"
             )
             result = merge(result, obj)
         return result
