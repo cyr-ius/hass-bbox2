@@ -27,5 +27,64 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "cpu_usage": {
+        "name": "CPU usage"
+      },
+      "connected_devices": {
+        "name": "Connected devices"
+      },
+      "wan_ping_latency": {
+        "name": "WAN ping latency"
+      },
+      "wan_dns_latency": {
+        "name": "WAN DNS latency"
+      },
+      "voip_call_state": {
+        "name": "VoIP call state"
+      },
+      "voip_missed_calls": {
+        "name": "VoIP missed calls"
+      },
+      "voip_voicemail_count": {
+        "name": "VoIP voicemail messages"
+      },
+      "nat_rules_count": {
+        "name": "NAT rules"
+      },
+      "lan_rx_bandwidth": {
+        "name": "LAN download speed"
+      },
+      "lan_tx_bandwidth": {
+        "name": "LAN upload speed"
+      }
+    },
+    "binary_sensor": {
+      "screen_state": {
+        "name": "Screen"
+      },
+      "voip_status": {
+        "name": "VoIP line"
+      },
+      "firewall_status": {
+        "name": "Firewall"
+      },
+      "dyndns_status": {
+        "name": "DynDNS"
+      },
+      "upnp_status": {
+        "name": "UPnP"
+      },
+      "gamer_mode": {
+        "name": "Gamer mode"
+      }
+    },
+    "switch": {
+      "wifi_6": {
+        "name": "Wi-Fi 6 GHz"
+      }
+    }
   }
 }
