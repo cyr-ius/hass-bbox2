@@ -12,7 +12,7 @@ from .const import INFO
 
 @pytest.mark.asyncio
 async def test_binary_sensor_link_status(
-    hass: HomeAssistant, config_entry: ConfigEntry, router
+    hass: HomeAssistant, config_entry: ConfigEntry, router, entity_id
 ):
     """Test the link status binary sensor."""
     # --- Test Setup ---
@@ -29,7 +29,7 @@ async def test_binary_sensor_link_status(
     await hass.async_block_till_done()
 
     # Check the state
-    state = hass.states.get("binary_sensor.bbox_link_status")
+    state = hass.states.get(entity_id("binary_sensor", "info.device.status"))
     assert state is not None
     assert state.state == STATE_ON
 
@@ -44,6 +44,24 @@ async def test_binary_sensor_link_status(
     await hass.async_block_till_done()
 
     # Check the state again
-    state = hass.states.get("binary_sensor.bbox_link_status")
+    state = hass.states.get(entity_id("binary_sensor", "info.device.status"))
     assert state is not None
     assert state.state == STATE_OFF
+
+
+async def test_optional_services_binary_sensors(
+    hass: HomeAssistant, config_entry: ConfigEntry, router, entity_id
+) -> None:
+    """Test the binary sensors created when the Bbox provides the service."""
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    for key, expected in {
+        "led.screen.state": STATE_OFF,
+        "voip.voip.0.status": STATE_ON,
+        "services.services.firewall.enable": STATE_ON,
+        "services.services.dyndns.state": STATE_ON,
+        "services.services.upnp.igd.enable": STATE_OFF,
+        "services.services.gamermode.enable": STATE_OFF,
+    }.items():
+        assert hass.states.get(entity_id("binary_sensor", key)).state == expected, key

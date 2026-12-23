@@ -1,17 +1,21 @@
 import copy
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from bboxpy import BboxException
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import STATE_OFF, STATE_ON, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
-from .const import WIFI
+from custom_components.bbox.const import DOMAIN
+
+from .const import DEVICES, SERIAL_NUMBER, WIFI
 
 
 @pytest.mark.asyncio
 async def test_switch_wifi(
-    hass: HomeAssistant, config_entry: ConfigEntry, router: AsyncMock
+    hass: HomeAssistant, config_entry: ConfigEntry, router: AsyncMock, entity_id
 ):
     """Test that the Wi-Fi switch toggles correctly."""
     # --- Test Setup ---
@@ -22,7 +26,7 @@ async def test_switch_wifi(
     wifi_data[0]["wireless"]["radio"]["guest"]["enable"] = 0
     router.return_value.wifi.async_get_wireless.return_value = wifi_data
 
-    # This function will be the side effect of our mock to simulate the state change on the Bbox
+    # Side effect of our mock to simulate the state change on the Bbox
     async def mock_set_wireless_guest(enable):
         wifi_data[0]["wireless"]["radio"]["guest"]["enable"] = 1 if enable else 0
 
@@ -35,7 +39,7 @@ async def test_switch_wifi(
     await hass.async_block_till_done()
 
     # --- Initial State Check ---
-    state = hass.states.get("switch.bbox_wifi_guest")
+    state = hass.states.get(entity_id("switch", "wifi_guest"))
     assert state is not None
     assert state.state == STATE_OFF
 
@@ -44,10 +48,10 @@ async def test_switch_wifi(
     await hass.services.async_call(
         Platform.SWITCH,
         "turn_on",
-        {"entity_id": "switch.bbox_wifi_guest"},
+        {"entity_id": entity_id("switch", "wifi_guest")},
         blocking=True,
     )
-    state = hass.states.get("switch.bbox_wifi_guest")
+    state = hass.states.get(entity_id("switch", "wifi_guest"))
 
     # --- Assertions ---
     # The state should now be ON because the side_effect updated the data
@@ -62,13 +66,101 @@ async def test_switch_wifi(
 
 @pytest.mark.asyncio
 async def test_switch_wps(
-    hass: HomeAssistant, config_entry: ConfigEntry, router: AsyncMock
+    hass: HomeAssistant, config_entry: ConfigEntry, router: AsyncMock, entity_id
 ):
     """Test that the WPS switch uses the wifi API."""
     await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
 
     await hass.services.async_call(
-        Platform.SWITCH, "turn_on", {"entity_id": "switch.bbox_wps"}, blocking=True
+        Platform.SWITCH,
+        "turn_on",
+        {"entity_id": entity_id("switch", "wps")},
+        blocking=True,
     )
     router.return_value.wifi.async_set_wps.assert_awaited_once_with(enable=True)
+
+
+async def test_switch_wifi_6(
+    hass: HomeAssistant, config_entry: ConfigEntry, router: MagicMock, entity_id
+) -> None:
+    """Test the 6 GHz switch, created only when the Bbox has this radio."""
+    wifi_data = copy.deepcopy(WIFI)
+    wifi_data[0]["wireless"]["radio"]["6"] = {"enable": 1}
+    router.return_value.wifi.async_get_wireless.return_value = wifi_data
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    target = {"entity_id": entity_id("switch", "wifi_6")}
+    assert hass.states.get(target["entity_id"]).state == STATE_ON
+
+    for service, enable in (("turn_off", 0), ("turn_on", 1)):
+        await hass.services.async_call(Platform.SWITCH, service, target, blocking=True)
+        router.return_value.async_request.assert_any_await(
+            "wireless/6", method="put", params={"radio.enable": enable}
+        )
+
+
+async def test_switch_wifi_6_not_available(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    router: MagicMock,
+    entity_registry: er.EntityRegistry,
+) -> None:
+    """Test the 6 GHz switch is not created without this radio."""
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    unique_id = f"{SERIAL_NUMBER}-wifi_6"
+    assert entity_registry.async_get_entity_id("switch", DOMAIN, unique_id) is None
+
+
+@pytest.mark.parametrize(
+    ("service", "enable"), [("turn_on", True), ("turn_off", False)]
+)
+async def test_switch_device_parental_control(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    router: MagicMock,
+    entity_registry: er.EntityRegistry,
+    service: str,
+    enable: bool,
+) -> None:
+    """Test the parental control of a connected device."""
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    mac = DEVICES[0]["hosts"]["list"][0]["macaddress"]
+    unique_id = f"{SERIAL_NUMBER}_{mac.replace(':', '_')}_parental_control"
+    entity = entity_registry.async_get_entity_id("switch", DOMAIN, unique_id)
+    await hass.services.async_call(
+        Platform.SWITCH, service, {"entity_id": entity}, blocking=True
+    )
+
+    api = router.return_value.parentalcontrol
+    api.async_set_device_parental_control_state.assert_awaited_once_with(
+        macaddress=mac, enable=enable
+    )
+
+
+@pytest.mark.parametrize("service", ["turn_on", "turn_off"])
+async def test_switch_error(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    router: MagicMock,
+    entity_id,
+    caplog: pytest.LogCaptureFixture,
+    service: str,
+) -> None:
+    """Test an error of the Bbox is logged."""
+    router.return_value.wifi.async_set_wps.side_effect = BboxException("wps failure")
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    await hass.services.async_call(
+        Platform.SWITCH,
+        service,
+        {"entity_id": entity_id("switch", "wps")},
+        blocking=True,
+    )
+    assert "wps failure" in caplog.text

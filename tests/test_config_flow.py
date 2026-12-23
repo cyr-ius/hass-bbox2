@@ -175,3 +175,46 @@ async def test_form_ip_host_disables_ssl_verification(hass: HomeAssistant) -> No
     assert result2["type"] == FlowResultType.CREATE_ENTRY
     assert result2["data"]["verify_ssl"] is False
     assert mock_bbox.call_args.kwargs["verify_ssl"] is False
+
+
+@pytest.mark.parametrize(
+    ("serial", "reason", "password"),
+    [
+        ("012345678901234", "reauth_successful", "new_password"),
+        ("another_bbox", "wrong_account", "mock_password"),
+    ],
+)
+async def test_reauth(
+    hass: HomeAssistant, serial: str, reason: str, password: str
+) -> None:
+    """Test the password is updated only for the same Bbox."""
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id="012345678901234", data=MOCK_USER_INPUT
+    )
+    entry.add_to_hass(hass)
+
+    with patch("custom_components.bbox.config_flow.Bbox") as mock_bbox:
+        instance = mock_bbox.return_value
+        instance.device.async_get_bbox_summary = AsyncMock(
+            return_value=[{"device": {"serialnumber": serial}}]
+        )
+        # The first password is rejected
+        instance.async_login = AsyncMock(side_effect=[AuthorizationError("no"), None])
+
+        result = await entry.start_reauth_flow(hass)
+        assert result["step_id"] == "reauth_confirm"
+
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"password": "bad_password"}
+        )
+        assert result["type"] is FlowResultType.FORM
+        assert result["errors"] == {"base": "cannot_connect"}
+
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"password": "new_password"}
+        )
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == reason
+    assert entry.data["password"] == password
