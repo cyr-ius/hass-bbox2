@@ -2,16 +2,9 @@
   "config": {
     "step": {
       "user": {
-        "title": "Bouygue Bbox registration",
+        "title": "Bouygues Bbox registration",
         "data": {
           "host": "[%key:common::config_flow::data::host%]",
-          "password": "[%key:common::config_flow::data::password%]"
-        }
-      },
-      "reauth_confirm": {
-        "title": "Bbox password changed",
-        "description": "The Bbox rejected the current password. Enter the new one.",
-        "data": {
           "password": "[%key:common::config_flow::data::password%]"
         }
       }
@@ -22,9 +15,7 @@
       "serialnumber": "Failed to retrieve Bbox serialnumber via its API"
     },
     "abort": {
-      "already_configured": "[%key:common::config_flow::abort::already_configured_service%]",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
-      "wrong_account": "This password belongs to a different Bbox."
+      "already_configured": "[%key:common::config_flow::abort::already_configured_service%]"
     }
   },
   "options": {
@@ -34,6 +25,160 @@
           "refresh_rate": "Refresh rate (in seconds)",
           "track_devices": "Track connected devices (device tracker)"
         }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "system_temperature": {
+        "name": "System temperature"
+      },
+      "downloaded": {
+        "name": "Downloaded"
+      },
+      "download_discard_packet": {
+        "name": "Download discarded packets"
+      },
+      "download_error_packet": {
+        "name": "Download error packets"
+      },
+      "download_speed": {
+        "name": "Download speed"
+      },
+      "download_bandwidth_occupation": {
+        "name": "Download bandwidth occupation"
+      },
+      "uploaded": {
+        "name": "Uploaded"
+      },
+      "upload_discard_packet": {
+        "name": "Upload discarded packets"
+      },
+      "upload_error_packet": {
+        "name": "Upload error packets"
+      },
+      "upload_speed": {
+        "name": "Upload speed"
+      },
+      "upload_bandwidth_occupation": {
+        "name": "Upload bandwidth occupation"
+      },
+      "ip_address": {
+        "name": "IP address"
+      },
+      "ipv6_address": {
+        "name": "IPv6 address"
+      },
+      "boot_counter": {
+        "name": "Boot counter"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "memory_free": {
+        "name": "Free memory"
+      },
+      "speedtest_download": {
+        "name": "Speedtest download"
+      },
+      "cpu_usage": {
+        "name": "CPU usage"
+      },
+      "connected_devices": {
+        "name": "Connected devices"
+      },
+      "wan_ping_latency": {
+        "name": "WAN ping latency"
+      },
+      "wan_dns_latency": {
+        "name": "WAN DNS latency"
+      },
+      "voip_call_state": {
+        "name": "VoIP call state"
+      },
+      "voip_missed_calls": {
+        "name": "VoIP missed calls"
+      },
+      "voip_voicemail_count": {
+        "name": "VoIP voicemail messages"
+      },
+      "nat_rules_count": {
+        "name": "NAT rules"
+      },
+      "lan_rx_bandwidth": {
+        "name": "LAN download speed"
+      },
+      "lan_tx_bandwidth": {
+        "name": "LAN upload speed"
+      }
+    },
+    "binary_sensor": {
+      "link_status": {
+        "name": "Link status"
+      },
+      "ethernet_port_1": {
+        "name": "Ethernet port 1"
+      },
+      "ethernet_port_2": {
+        "name": "Ethernet port 2"
+      },
+      "ethernet_port_3": {
+        "name": "Ethernet port 3"
+      },
+      "ethernet_port_4": {
+        "name": "Ethernet port 4"
+      },
+      "ethernet_port_5": {
+        "name": "Ethernet port 5"
+      },
+      "screen_state": {
+        "name": "Screen"
+      },
+      "voip_status": {
+        "name": "VoIP line"
+      },
+      "firewall_status": {
+        "name": "Firewall"
+      },
+      "dyndns_status": {
+        "name": "DynDNS"
+      },
+      "upnp_status": {
+        "name": "UPnP"
+      },
+      "gamer_mode": {
+        "name": "Gamer mode"
+      }
+    },
+    "switch": {
+      "parental_control": {
+        "name": "Parental control"
+      },
+      "wps": {
+        "name": "WPS"
+      },
+      "wifi": {
+        "name": "Wi-Fi (all)"
+      },
+      "wifi_24": {
+        "name": "Wi-Fi 2.4 GHz"
+      },
+      "wifi_5": {
+        "name": "Wi-Fi 5 GHz"
+      },
+      "wifi_guest": {
+        "name": "Guest Wi-Fi"
+      },
+      "wifi_6": {
+        "name": "Wi-Fi 6 GHz"
+      }
+    },
+    "button": {
+      "restart": {
+        "name": "Restart"
+      },
+      "refresh": {
+        "name": "Refresh"
       }
     }
   }

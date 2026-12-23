@@ -1194,6 +1194,9 @@ dev = [
     { name = "pytest-homeassistant-custom-component" },
     { name = "python-typing-update" },
 ]
+lint = [
+    { name = "prek" },
+]
 
 [package.metadata]
 
@@ -1205,6 +1208,7 @@ dev = [
     { name = "pytest-homeassistant-custom-component" },
     { name = "python-typing-update" },
 ]
+lint = [{ name = "prek" }]
 
 [[package]]
 name = "hass-nabucasa"

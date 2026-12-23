@@ -23,13 +23,13 @@ class BboxSwitchEntityDescription(SwitchEntityDescription):
     api: str | None = None
     turn_on: str | None = None
     turn_off: str | None = None
+    required_key: str | None = None
 
 
 SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
     BboxSwitchEntityDescription(
         key="parental_control",
         translation_key="parental_control",
-        name="Parental control",
         icon="mdi:security",
         state="parentalcontrol.parentalcontrol.scheduler.enable",
         api="parentalcontrol",
@@ -39,7 +39,6 @@ SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
     BboxSwitchEntityDescription(
         key="wps",
         translation_key="wps",
-        name="Wps",
         state="wps.wps.enable",
         api="wifi",
         turn_on="async_set_wps",
@@ -48,7 +47,6 @@ SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
     BboxSwitchEntityDescription(
         key="wifi",
         translation_key="wifi",
-        name="Wifi (all)",
         state="wifi.wireless.radio.24.enable",
         api="wifi",
         turn_on="async_set_wireless",
@@ -57,7 +55,6 @@ SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
     BboxSwitchEntityDescription(
         key="wifi_24",
         translation_key="wifi_24",
-        name="Wifi 2.4Ghz",
         state="wifi.wireless.radio.24.enable",
         api="wifi",
         turn_on="async_set_wireless_24",
@@ -66,16 +63,24 @@ SWITCH_TYPES: Final[tuple[BboxSwitchEntityDescription, ...]] = (
     BboxSwitchEntityDescription(
         key="wifi_5",
         translation_key="wifi_5",
-        name="Wifi 5Ghz",
         state="wifi.wireless.radio.5.enable",
         api="wifi",
         turn_on="async_set_wireless_5",
         turn_off="async_set_wireless_5",
     ),
     BboxSwitchEntityDescription(
+        key="wifi_6",
+        translation_key="wifi_6",
+        icon="mdi:wifi",
+        state="wifi.wireless.radio.6.enable",
+        api="wifi",
+        turn_on="wireless/6",
+        turn_off="wireless/6",
+        required_key="wifi.wireless.radio.6",
+    ),
+    BboxSwitchEntityDescription(
         key="wifi_guest",
         translation_key="wifi_guest",
-        name="Wifi Guest",
         state="wifi.wireless.radio.guest.enable",
         api="wifi",
         turn_on="async_set_wireless_guest",
@@ -109,7 +114,12 @@ async def async_setup_entry(
         for device in devices
         if device.get("macaddress")
     ]
-    entities += [BboxSwitch(coordinator, description) for description in SWITCH_TYPES]
+    entities += [
+        BboxSwitch(coordinator, description)
+        for description in SWITCH_TYPES
+        if description.required_key is None
+        or finditem(coordinator.data, description.required_key) is not None
+    ]
     async_add_entities(entities)
 
 
@@ -135,10 +145,17 @@ class BboxSwitch(BboxEntity, SwitchEntity):
         """Turn the switch on."""
         kwargs = kwargs or {"enable": True}
         try:
-            await getattr(
-                getattr(self.coordinator.bbox, self.entity_description.api),
-                self.entity_description.turn_on,
-            )(**kwargs)
+            if self.entity_description.turn_on == "wireless/6":
+                await self.coordinator.bbox.async_request(
+                    "wireless/6",
+                    method="put",
+                    params={"radio.enable": 1},
+                )
+            else:
+                await getattr(
+                    getattr(self.coordinator.bbox, self.entity_description.api),
+                    self.entity_description.turn_on,
+                )(**kwargs)
         except BboxException as error:
             _LOGGER.error(error)
         else:
@@ -149,10 +166,17 @@ class BboxSwitch(BboxEntity, SwitchEntity):
         """Turn the switch off."""
         kwargs = kwargs or {"enable": False}
         try:
-            await getattr(
-                getattr(self.coordinator.bbox, self.entity_description.api),
-                self.entity_description.turn_off,
-            )(**kwargs)
+            if self.entity_description.turn_off == "wireless/6":
+                await self.coordinator.bbox.async_request(
+                    "wireless/6",
+                    method="put",
+                    params={"radio.enable": 0},
+                )
+            else:
+                await getattr(
+                    getattr(self.coordinator.bbox, self.entity_description.api),
+                    self.entity_description.turn_off,
+                )(**kwargs)
         except BboxException as error:
             _LOGGER.error(error)
         else:

@@ -11,9 +11,10 @@ dependencies = []
 packages = []
 
 [dependency-groups]
+lint = ["prek"]
 dev = [
+  { include-group = "lint" },
   "bboxpy",
-  "prek",
   "pytest-homeassistant-custom-component",
   "pytest-asyncio",
   "python-typing-update",

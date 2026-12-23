@@ -2,31 +2,22 @@
   "config": {
     "step": {
       "user": {
-        "title": "Enregistrement Bouygue Bbox",
+        "title": "Enregistrement Bouygues Bbox",
         "data": {
           "host": "URL",
           "password": "Mot de passe",
           "use_tls": "Utiliser TLS",
           "verify_ssl": "Vérification du certificat"
         }
-      },
-      "reauth_confirm": {
-        "title": "Mot de passe de la Bbox modifié",
-        "description": "La Bbox a refusé le mot de passe actuel. Saisissez le nouveau.",
-        "data": {
-          "password": "Mot de passe"
-        }
       }
     },
     "error": {
       "cannot_connect": "Impossible de se connecter",
-      "invalid_auth": "Authentification incorrect",
+      "invalid_auth": "Authentification incorrecte",
       "serialnumber": "Impossible de récupérer le numéro de série de la Bbox via son API"
     },
     "abort": {
-      "already_configured": "Votre équipement est déjà configuré.",
-      "reauth_successful": "La réauthentification a réussi",
-      "wrong_account": "Ce mot de passe correspond à une autre Bbox."
+      "already_configured": "Votre équipement est déjà configuré."
     }
   },
   "options": {
@@ -37,6 +28,160 @@
           "refresh_rate": "Fréquence de rafraîchissement (en secondes)",
           "track_devices": "Suivre les appareils connectés (device tracker)"
         }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "system_temperature": {
+        "name": "Température système"
+      },
+      "downloaded": {
+        "name": "Données téléchargées"
+      },
+      "download_discard_packet": {
+        "name": "Paquets ignorés (téléchargement)"
+      },
+      "download_error_packet": {
+        "name": "Paquets en erreur (téléchargement)"
+      },
+      "download_speed": {
+        "name": "Débit descendant"
+      },
+      "download_bandwidth_occupation": {
+        "name": "Occupation bande passante descendante"
+      },
+      "uploaded": {
+        "name": "Données envoyées"
+      },
+      "upload_discard_packet": {
+        "name": "Paquets ignorés (envoi)"
+      },
+      "upload_error_packet": {
+        "name": "Paquets en erreur (envoi)"
+      },
+      "upload_speed": {
+        "name": "Débit montant"
+      },
+      "upload_bandwidth_occupation": {
+        "name": "Occupation bande passante montante"
+      },
+      "ip_address": {
+        "name": "Adresse IP"
+      },
+      "ipv6_address": {
+        "name": "Adresse IPv6"
+      },
+      "boot_counter": {
+        "name": "Nombre de démarrages"
+      },
+      "uptime": {
+        "name": "Temps de fonctionnement"
+      },
+      "memory_free": {
+        "name": "Mémoire libre"
+      },
+      "speedtest_download": {
+        "name": "Speedtest descendant"
+      },
+      "cpu_usage": {
+        "name": "Utilisation CPU"
+      },
+      "connected_devices": {
+        "name": "Appareils connectés"
+      },
+      "wan_ping_latency": {
+        "name": "Latence Ping WAN"
+      },
+      "wan_dns_latency": {
+        "name": "Latence DNS WAN"
+      },
+      "voip_call_state": {
+        "name": "État appel VoIP"
+      },
+      "voip_missed_calls": {
+        "name": "Appels manqués VoIP"
+      },
+      "voip_voicemail_count": {
+        "name": "Messages vocaux VoIP"
+      },
+      "nat_rules_count": {
+        "name": "Règles NAT"
+      },
+      "lan_rx_bandwidth": {
+        "name": "Débit LAN descendant"
+      },
+      "lan_tx_bandwidth": {
+        "name": "Débit LAN montant"
+      }
+    },
+    "binary_sensor": {
+      "link_status": {
+        "name": "État de la connexion"
+      },
+      "ethernet_port_1": {
+        "name": "Port Ethernet 1"
+      },
+      "ethernet_port_2": {
+        "name": "Port Ethernet 2"
+      },
+      "ethernet_port_3": {
+        "name": "Port Ethernet 3"
+      },
+      "ethernet_port_4": {
+        "name": "Port Ethernet 4"
+      },
+      "ethernet_port_5": {
+        "name": "Port Ethernet 5"
+      },
+      "screen_state": {
+        "name": "Écran"
+      },
+      "voip_status": {
+        "name": "Ligne fixe VoIP"
+      },
+      "firewall_status": {
+        "name": "Pare-feu"
+      },
+      "dyndns_status": {
+        "name": "DynDNS"
+      },
+      "upnp_status": {
+        "name": "UPnP"
+      },
+      "gamer_mode": {
+        "name": "Mode Gamer"
+      }
+    },
+    "switch": {
+      "parental_control": {
+        "name": "Contrôle parental"
+      },
+      "wps": {
+        "name": "WPS"
+      },
+      "wifi": {
+        "name": "Wi-Fi (global)"
+      },
+      "wifi_24": {
+        "name": "Wi-Fi 2,4 GHz"
+      },
+      "wifi_5": {
+        "name": "Wi-Fi 5 GHz"
+      },
+      "wifi_guest": {
+        "name": "Wi-Fi Invité"
+      },
+      "wifi_6": {
+        "name": "Wi-Fi 6 GHz"
+      }
+    },
+    "button": {
+      "restart": {
+        "name": "Redémarrer"
+      },
+      "refresh": {
+        "name": "Actualiser"
       }
     }
   }
