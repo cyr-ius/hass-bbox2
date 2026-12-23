@@ -9,6 +9,13 @@
           "use_tls": "Use TLS",
           "very_ssl": "Verify SSL"
         }
+      },
+      "reauth_confirm": {
+        "title": "Bbox password changed",
+        "description": "The Bbox rejected the current password. Enter the new one.",
+        "data": {
+          "password": "Password"
+        }
       }
     },
     "error": {
@@ -17,7 +24,9 @@
       "serialnumber": "Failed to retrieve Bbox serialnumber via its API"
     },
     "abort": {
-      "already_configured": "Your account is already configured."
+      "already_configured": "Your account is already configured.",
+      "reauth_successful": "Re-authentication was successful",
+      "wrong_account": "This password belongs to a different Bbox."
     }
   },
   "options": {

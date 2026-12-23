@@ -9,6 +9,13 @@
           "use_tls": "Utiliser TLS",
           "verify_ssl": "Vérification du certificat"
         }
+      },
+      "reauth_confirm": {
+        "title": "Mot de passe de la Bbox modifié",
+        "description": "La Bbox a refusé le mot de passe actuel. Saisissez le nouveau.",
+        "data": {
+          "password": "Mot de passe"
+        }
       }
     },
     "error": {
@@ -17,7 +24,9 @@
       "serialnumber": "Impossible de récupérer le numéro de série de la Bbox via son API"
     },
     "abort": {
-      "already_configured": "Votre équipement est déjà configuré."
+      "already_configured": "Votre équipement est déjà configuré.",
+      "reauth_successful": "La réauthentification a réussi",
+      "wrong_account": "Ce mot de passe correspond à une autre Bbox."
     }
   },
   "options": {
