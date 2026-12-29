@@ -8,9 +8,11 @@ from typing import Any, Final
 from bboxpy.exceptions import BboxException
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import BBoxConfigEntry, BboxDataUpdateCoordinator
+from .const import CONF_DEVICE_SWITCHES, DEFAULT_DEVICE_SWITCHES
 from .entity import BboxDeviceEntity, BboxEntity
 from .helpers import finditem
 
@@ -100,7 +102,20 @@ async def async_setup_entry(
     """Set up sensor."""
     coordinator = entry.runtime_data
 
-    devices = coordinator.data.get("devices", {}).get("hosts", {}).get("list", [])
+    devices = []
+    if entry.options.get(CONF_DEVICE_SWITCHES, DEFAULT_DEVICE_SWITCHES):
+        devices = coordinator.data.get("devices", {}).get("hosts", {}).get("list", [])
+    else:
+        # Remove the per device switches, but not the parental control of the Bbox
+        box_id = finditem(coordinator.data, "info.device").get(
+            "serialnumber", "ABC12345"
+        )
+        registry = er.async_get(hass)
+        for reg_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
+            if reg_entry.unique_id.startswith(
+                f"{box_id}_"
+            ) and reg_entry.unique_id.endswith("_parental_control"):
+                registry.async_remove(reg_entry.entity_id)
     entities = [
         DeviceParentalControlSwitch(coordinator, SWITCHE_DEVICES, device)
         for device in devices
