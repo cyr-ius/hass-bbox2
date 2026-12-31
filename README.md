@@ -45,7 +45,7 @@ Only the routers with Bbox OS are supported:
 This platform offers presence detection by keeping track of the
 devices connected to a [Bbox](http://www.bouygues.fr/) router.
 
-Ability to disable this option by integration options ("Track connected devices"). The Bbox can be configured with its IP address (ex: 192.168.1.254) instead of `mabbox.bytel.fr`; SSL verification is then disabled automatically (this requires `bboxpy` > 1.4.0).
+You can disable it in the integration options ("Track connected devices").
 
 ### Notes
 
@@ -53,6 +53,18 @@ Note that the Bbox waits for some time before marking a device as inactive, mean
 
 You should take this into account when specifying the `consider_home` parameter.
 On the contrary, the Bbox immediately reports devices newly connected, so they should appear as "home" almost instantly, as soon as Home Assistant refreshes the devices states.
+
+## Parental control
+
+A parental control switch is created for each device known to the Bbox. If you do not use this feature, disable "Per device parental control" in the integration options: these switches are removed, but the global parental control switch of the Bbox is kept.
+
+The devices themselves stay in Home Assistant as long as one of the two options is enabled. Disable both "Track connected devices" and "Per device parental control" to keep only the Bbox.
+
+## Connection
+
+Use `mabbox.bytel.fr` as host. Home Assistant must be able to resolve this name: if it cannot, adding the Bbox (ex: 192.168.1.254) as the first DNS server of Home Assistant may help.
+
+An IP address is also accepted as host, and SSL verification is then disabled automatically. However, some models reject the login in this case (404 "Operation not found"): use `mabbox.bytel.fr` instead.
 
 ## Sensor
 
