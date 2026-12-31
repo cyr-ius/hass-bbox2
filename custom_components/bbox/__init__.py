@@ -7,7 +7,15 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 
-from .const import BBOX_NAME, DOMAIN, MANUFACTURER
+from .const import (
+    BBOX_NAME,
+    CONF_DEVICE_SWITCHES,
+    CONF_TRACK_DEVICES,
+    DEFAULT_DEVICE_SWITCHES,
+    DEFAULT_TRACK_DEVICES,
+    DOMAIN,
+    MANUFACTURER,
+)
 from .coordinator import BboxDataUpdateCoordinator
 from .helpers import finditem
 
@@ -38,6 +46,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: BBoxConfigEntry) -> bool
         model=device.get("modelname"),
         sw_version=device.get("main", {}).get("version"),
     )
+
+    if not (
+        entry.options.get(CONF_TRACK_DEVICES, DEFAULT_TRACK_DEVICES)
+        or entry.options.get(CONF_DEVICE_SWITCHES, DEFAULT_DEVICE_SWITCHES)
+    ):
+        # No per device entity wanted: keep only the Bbox
+        registry = dr.async_get(hass)
+        box = (DOMAIN, device.get("serialnumber", "ABC12345"))
+        for item in dr.async_entries_for_config_entry(registry, entry.entry_id):
+            if box not in item.identifiers:
+                registry.async_update_device(
+                    item.id, remove_config_entry_id=entry.entry_id
+                )
 
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

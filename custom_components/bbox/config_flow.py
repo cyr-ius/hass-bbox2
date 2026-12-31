@@ -23,9 +23,11 @@ from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 
 from .const import (
+    CONF_DEVICE_SWITCHES,
     CONF_REFRESH_RATE,
     CONF_TRACK_DEVICES,
     CONF_USE_TLS,
+    DEFAULT_DEVICE_SWITCHES,
     DEFAULT_HOST,
     DEFAULT_REFRESH_RATE,
     DEFAULT_TITLE,
@@ -191,6 +193,9 @@ class OptionsFlow(config_entries.OptionsFlow):
                         ): int,
                         vol.Optional(
                             CONF_TRACK_DEVICES, default=DEFAULT_TRACK_DEVICES
+                        ): bool,
+                        vol.Optional(
+                            CONF_DEVICE_SWITCHES, default=DEFAULT_DEVICE_SWITCHES
                         ): bool,
                     }
                 ),
