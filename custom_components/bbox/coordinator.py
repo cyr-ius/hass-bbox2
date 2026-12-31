@@ -85,9 +85,7 @@ class BboxDataUpdateCoordinator(DataUpdateCoordinator):
             self.bbox.services.async_get_bbox_services
         )
         wan_diags = await self._async_get_optional(self.bbox.wan.async_get_wan_diags)
-        voip = await self._async_get_optional(
-            lambda: self.bbox.async_request("voip")
-        )
+        voip = await self._async_get_optional(lambda: self.bbox.async_request("voip"))
         speedtest_infos = await self._async_get_speedtest_infos()
 
         return {
@@ -117,7 +115,7 @@ class BboxDataUpdateCoordinator(DataUpdateCoordinator):
         try:
             busy = int(cpu_time["total"])
             idle = int(cpu_time["idle"])
-        except (KeyError, TypeError, ValueError):
+        except KeyError, TypeError, ValueError:
             return None
 
         prev = self._prev_cpu_times
