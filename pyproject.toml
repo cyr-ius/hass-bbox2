@@ -15,27 +15,33 @@ lint = ["prek"]
 dev = [
   { include-group = "lint" },
   "bboxpy",
-  "pytest-homeassistant-custom-component",
-  "pytest-asyncio",
-  "python-typing-update",
+  "pytest-cov>=7.1.0",
+  "pytest-homeassistant==2026.12.3",
 ]
 
 [tool.pytest.ini_options]
 minversion = "7.0"
-addopts = "-ra --cov=custom_components --cov-report=term-missing --cov-fail-under=85"
+# Let Home Assistant install its httpx alias before respx is imported.
+addopts = "-p no:respx -ra --cov=custom_components --cov-report=term-missing --cov-fail-under=85"
 pythonpath = ["."]
 testpaths = ["tests/"]
 python_files = ["test_*.py"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 log_cli = true
 
 [tool.uv]
 package = false
 
 [tool.ruff]
-target-version = "py313"
+fix = true
+target-version = "py314"
 line-length = 88
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 
+[tool.codespell]
+ignore-words-list = "hass"
+skip = "./.*,*.csv,*.json,uv.lock"
+quiet-level = 2

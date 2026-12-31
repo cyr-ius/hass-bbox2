@@ -1,4 +1,4 @@
-from pytest_homeassistant_custom_component.common import load_json_object_fixture
+from pytest_homeassistant.common import load_json_object_fixture
 
 INFO = [load_json_object_fixture("info.json")]
 MEM = [load_json_object_fixture("memory.json")]
