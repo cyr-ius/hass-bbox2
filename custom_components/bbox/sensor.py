@@ -42,7 +42,7 @@ def _to_float(value: Any) -> float | None:
     """Convert a value to float, None if the value is missing or not numeric."""
     try:
         return float(value)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
 
 
@@ -388,7 +388,7 @@ class BboxSensor(BboxEntity, SensorEntity):
                 if self.entity_description.value_fn is not None
                 else raw_value
             )
-        except (TypeError, ValueError, ZeroDivisionError):
+        except TypeError, ValueError, ZeroDivisionError:
             # Value missing or not supported by this Bbox model
             return None
 
