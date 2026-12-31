@@ -86,7 +86,7 @@
             "lastscan": "2024-06-27T09:22:34+0200"
           },
           {
-            "ipaddress": "2001:861:20c2:d9d0:f911:27db:9d7:a940",
+            "ipaddress": "2001:db8::f911:27db:9d7:a940",
             "status": "Preferred",
             "lastseen": "2024-12-13T15:37:21+0100",
             "lastscan": "1970-01-03T14:32:59+0100"
